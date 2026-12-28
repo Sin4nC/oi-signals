@@ -96,20 +96,20 @@ def classify(price, oi, funding):
     if oi >= OI_MOVE:
         if price >= PRICE_MOVE:
             if funding >= FUNDING_HOT:
-                return "⚠️ Long ha shoologh: khatar-e rizesh, donbalesh nadow"
-            return "🟢 LONG candidate (long haye jadid)"
+                return "⚪ لانگ‌ها شلوغ‌اند: خطر ریزش، دنبالش نرو"
+            return "🟢 مناسب بررسی لانگ (لانگ‌های جدید)"
         if price <= -PRICE_MOVE:
             if funding <= -FUNDING_HOT:
-                return "⚠️ Short ha shoologh: khatar-e short squeeze"
-            return "🔴 SHORT candidate (short haye jadid)"
-        return "👀 Jam shodan-e position: montazer-e breakout"
+                return "⚪ شورت‌ها شلوغ‌اند: خطر short squeeze"
+            return "🔴 مناسب بررسی شورت (شورت‌های جدید)"
+        return "⚪ پوزیشن‌ها در حال جمع شدن: منتظر شکست باش"
     if oi <= -OI_MOVE:
         if price >= PRICE_MOVE:
-            return "⚪ Short covering: so'ood-e za'if, vorood nakon"
+            return "⚪ بسته شدن شورت‌ها: صعود ضعیف"
         if price <= -PRICE_MOVE:
-            return "⚪ Bastan/liquid shodan-e long ha: sabr kon"
-        return "⚪ Khorooj-e pool"
-    return "➖ Bedoon-e signal"
+            return "⚪ بسته شدن یا لیکویید لانگ‌ها: صبر کن"
+        return "⚪ خروج پول"
+    return "⚪ خنثی"
 
 
 def analyse():
@@ -161,13 +161,13 @@ def analyse():
 
 def messages(rows, close_ts):
     stamp = time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime(close_ts))
-    order = ["🟢", "🔴", "⚠", "👀", "⚪", "➖"]
+    order = ["🟢", "🔴", "⚪"]
     rows.sort(key=lambda r: (order.index(next(o for o in order if r[6].startswith(o))), -abs(r[3])))
     blocks = [f"<b>OI signals 4H</b> | {stamp}"]
     for coin, price, oi_usd, oi_adj, fr, total, label in rows:
         blocks.append(f"<b>{coin}</b>  {label}\n"
-                      f"Price {price:+.2f}% | OI {oi_usd:+.2f}% (khales {oi_adj:+.2f}%)\n"
-                      f"Funding {fr:+.4f}% | OI ${total / 1e6:,.0f}m")
+                      f"قیمت: {price:+.2f}%\nOI: {oi_usd:+.2f}% (خالص {oi_adj:+.2f}%)\n"
+                      f"فاندینگ: {fr:+.4f}%\nحجم OI: ${total / 1e6:,.0f}m")
     text = ""
     for block in blocks:                      # Telegram limit: 4096 chars
         if len(text) + len(block) > 3800:
