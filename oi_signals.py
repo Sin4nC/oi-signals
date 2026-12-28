@@ -96,11 +96,11 @@ def classify(price, oi, funding):
     if oi >= OI_MOVE:
         if price >= PRICE_MOVE:
             if funding >= FUNDING_HOT:
-                return "⚪ لانگ‌ها شلوغ‌اند: خطر ریزش، دنبالش نرو"
+                return "🟡 لانگ‌ها شلوغ‌اند: خطر ریزش، دنبالش نرو"
             return "🟢 مناسب بررسی لانگ (لانگ‌های جدید)"
         if price <= -PRICE_MOVE:
             if funding <= -FUNDING_HOT:
-                return "⚪ شورت‌ها شلوغ‌اند: خطر short squeeze"
+                return "🟠 شورت‌ها شلوغ‌اند: خطر short squeeze"
             return "🔴 مناسب بررسی شورت (شورت‌های جدید)"
         return "⚪ پوزیشن‌ها در حال جمع شدن: منتظر شکست باش"
     if oi <= -OI_MOVE:
@@ -161,11 +161,15 @@ def analyse():
 
 def messages(rows, close_ts):
     stamp = time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime(close_ts))
-    order = ["🟢", "🔴", "⚪"]
-    rows.sort(key=lambda r: (order.index(next(o for o in order if r[6].startswith(o))), -abs(r[3])))
+    order = ["🟢", "🟡", "🔴", "🟠", "⚪"]   # long, crowded long, short, crowded short, neutral
+    top = {"BTC": 0, "ETH": 1}
+    rows.sort(key=lambda r: (top.get(r[0], 2),
+                             next(i for i, o in enumerate(order) if r[6].startswith(o)),
+                             -abs(r[3])))
     blocks = [f"<b>OI signals 4H</b> | {stamp}"]
     for coin, price, oi_usd, oi_adj, fr, total, label in rows:
-        blocks.append(f"<b>{coin}</b>  {label}\n"
+        mark = "🔷 " if coin in ALWAYS else ""
+        blocks.append(f"{mark}<b>{coin}</b>  {label}\n"
                       f"قیمت: {price:+.2f}%\nOI: {oi_usd:+.2f}% (خالص {oi_adj:+.2f}%)\n"
                       f"فاندینگ: {fr:+.4f}%\nحجم OI: ${total / 1e6:,.0f}m")
     text = ""
